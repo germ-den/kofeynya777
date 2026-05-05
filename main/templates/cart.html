@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+
+{% block title %}Корзина - Trace{% endblock %}
+
+{% block extra_head %}
+<style>
+.cart-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.cart-empty {
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+.cart-empty h2 {
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+}
+
+.cart-items {
+    display: grid;
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.cart-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    transition: all 0.3s ease;
+}
+
+.cart-item:hover {
+    border-color: var(--accent-to);
+}
+
+.cart-item-image {
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+    object-fit: cover;
+    background: var(--accent-from);
+}
+
+.cart-item-info {
+    flex: 1;
+}
+
+.cart-item-name {
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.cart-item-price {
+    color: var(--accent-to);
+    font-weight: 700;
+}
+
+.cart-item-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.quantity-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.quantity-btn {
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-primary);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.quantity-btn:hover {
+    background: var(--accent-to);
+    border-color: var(--accent-to);
+}
+
+.quantity-input {
+    width: 60px;
+    text-align: center;
+    border: 1px solid var(--border);
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text-primary);
+    padding: 0.25rem;
+    border-radius: 4px;
+}
+
+.remove-btn {
+    background: rgba(255, 107, 107, 0.1);
+    border: 1px solid rgba(255, 107, 107, 0.3);
+    color: #FF9999;
+    padding: 0.5rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.remove-btn:hover {
+    background: rgba(255, 107, 107, 0.2);
+}
+
+.cart-summary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    margin-top: 2rem;
+}
+
+.cart-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border);
+}
+
+.cart-total .price {
+    color: var(--accent-to);
+}
+
+.checkout-btn {
+    width: 100%;
+    padding: 1rem;
+    background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.checkout-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 26px rgba(46, 193, 182, 0.22);
+}
+
+.checkout-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Корзина</h1>
+    <p>Ваши выбранные товары</p>
+</div>
+
+<div class="cart-container">
+    {% if cart_items %}
+        <div class="cart-items">
+            {% for item in cart_items %}
+                <div class="cart-item" data-item-id="{{ item.id }}">
+                    <img src="{{ item.menu_item.display_image_url }}" alt="{{ item.menu_item.name }}" class="cart-item-image" data-fallback="/static/images/menu/default.svg" onerror="if(this.dataset && this.dataset.fallback){this.onerror=null; this.src=this.dataset.fallback;}">
+                    
+                    <div class="cart-item-info">
+                        <h3 class="cart-item-name">{{ item.menu_item.name }}</h3>
+                        <p class="cart-item-price">{{ item.menu_item.price }}₽ за шт.</p>
+                    </div>
+                    
+                    <div class="cart-item-controls">
+                        <div class="quantity-controls">
+                            <button type="button" class="quantity-btn quantity-decrease" data-item-id="{{ item.id }}" data-change="-1">-</button>
+                            <input type="number" class="quantity-input" data-item-id="{{ item.id }}" value="{{ item.quantity }}" min="1">
+                            <button type="button" class="quantity-btn quantity-increase" data-item-id="{{ item.id }}" data-change="1">+</button>
+                        </div>
+                        
+                        <div class="item-total">
+                            <strong>{{ item.get_total_price }}₽</strong>
+                        </div>
+                        
+                        <button type="button" class="remove-btn" data-item-id="{{ item.id }}">Удалить</button>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        
+        <div class="cart-summary">
+            <div class="cart-total">
+                <span>Итого:</span>
+                <span class="price">{{ total_price }}₽</span>
+            </div>
+            
+            <a href="{% url 'checkout' %}">
+                <button class="checkout-btn">Оформить заказ</button>
+            </a>
+        </div>
+    {% else %}
+        <div class="cart-empty">
+            <h2>Корзина пуста</h2>
+            <p>Добавьте товары из нашего меню</p>
+            <a href="{% url 'menu' %}" class="btn-primary" style="margin-top: 2rem;">Перейти в меню</a>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+function updateQuantity(itemId, newQuantity) {
+    const quantity = parseInt(newQuantity, 10);
+    if (Number.isNaN(quantity) || quantity < 1) return;
+
+    fetch('/api/cart/update/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+            item_id: itemId,
+            quantity: quantity
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            location.reload(); // Перезагрузка страницы для обновления данных
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Произошла ошибка при обновлении количества');
+    });
+}
+
+function removeItem(itemId) {
+    if (!confirm('Удалить товар из корзины?')) return;
+    
+    fetch('/api/cart/remove/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+            item_id: itemId
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            location.reload();
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Произошла ошибка при удалении товара');
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.quantity-btn[data-change]').forEach(function(button) {
+        button.addEventListener('click', function() {
+            const itemId = this.dataset.itemId;
+            const change = parseInt(this.dataset.change, 10);
+            const input = document.querySelector(`.quantity-input[data-item-id="${itemId}"]`);
+
+            if (!input) return;
+            const newQuantity = parseInt(input.value, 10) + change;
+            input.value = newQuantity < 1 ? 1 : newQuantity;
+            updateQuantity(itemId, input.value);
+        });
+    });
+
+    document.querySelectorAll('.quantity-input').forEach(function(input) {
+        input.addEventListener('change', function() {
+            const itemId = this.dataset.itemId;
+            updateQuantity(itemId, this.value);
+        });
+    });
+
+    document.querySelectorAll('.remove-btn[data-item-id]').forEach(function(button) {
+        button.addEventListener('click', function() {
+            removeItem(this.dataset.itemId);
+        });
+    });
+});
+</script>
+{% endblock %}

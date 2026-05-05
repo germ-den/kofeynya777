@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Регистрация – Кофейня{% endblock %}
+
+{% block extra_head %}
+<style>
+.auth-wrapper {
+    min-height: calc(100vh - 92px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: radial-gradient(circle at top left, rgba(240, 180, 109, 0.08), transparent 22%),
+                radial-gradient(circle at bottom right, rgba(255, 255, 255, 0.03), transparent 18%),
+                linear-gradient(180deg, #110f0d 0%, #080705 100%);
+    position: relative;
+    overflow: hidden;
+}
+.auth-wrapper::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    opacity: 0.14;
+    z-index: -1;
+}
+.auth-card {
+    max-width: 480px;
+    width: 100%;
+    padding: 2rem;
+    background: rgba(18, 14, 10, 0.96);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 24px;
+    box-shadow: var(--shadow-md);
+    animation: slideUp 0.5s ease-out;
+}
+@keyframes slideUp {
+    from { opacity:0; transform: translateY(30px);} to {opacity:1; transform: translateY(0);}
+}
+.auth-card .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    margin: 1.5rem 0;
+}
+.auth-card small {
+    color: var(--text-muted);
+}
+.auth-card .logo-text { text-align:center; margin-bottom:1.5rem; }
+.auth-card .logo-text img { width: 64px; height: 64px; display:block; margin: 0 auto 0.75rem; }
+.auth-card .logo-text h1 { font-size:2.25rem; font-weight:800; background: linear-gradient(135deg, var(--accent-to), var(--accent-from)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.auth-card .logo-text p { color: var(--text-secondary); font-size:0.95rem; }
+.auth-card .form-group label { color: var(--text-primary); margin-bottom:0.5rem; display:block; }
+.auth-card input, .auth-card textarea { background: rgba(255,255,255,0.05); color: var(--text-primary); border: 1px solid rgba(255,255,255,0.1); }
+.auth-card .btn-primary { width: 100%; margin-top: 1rem; }
+.auth-card a { color: var(--accent-to); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="auth-card">
+        <div class="logo-text" style="text-align:center; margin-bottom: 1.25rem;">
+            <img src="{% static 'images/coffee-logo.svg' %}?v=2" alt="Coffee Logo" style="width:64px; height:64px; display:block; margin: 0 auto 0.75rem;">
+            <h1 style="font-size:2.25rem; font-weight:800; background: linear-gradient(135deg, var(--accent-to), var(--accent-from)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;">Регистрация</h1>
+            <p style="color: var(--text-secondary);">Присоединяйтесь к нашему кофейному сообществу</p>
+        </div>
+
+        {% if messages %}
+            <div class="messages">
+                {% for message in messages %}
+                    <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">{{ message }}</div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="divider"></div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+                <div class="form-group">
+                    {% if field.label %}<label for="{{ field.id_for_label }}">{{ field.label }}</label>{% endif %}
+                    {{ field }}
+                    {% if field.errors %}
+                        {% for error in field.errors %}
+                            <div class="error-message">⚠️ {{ error }}</div>
+                        {% endfor %}
+                    {% endif %}
+                    {% if field.help_text %}
+                        <small>{{ field.help_text|safe }}</small>
+                    {% endif %}
+                </div>
+            {% endfor %}
+
+            <button type="submit" class="btn-primary">Зарегистрироваться</button>
+        </form>
+
+        <p class="text-center mt-4">Уже есть аккаунт? <a href="{% url 'login' %}">Войти</a></p>
+    </div>
+</div>
+{% endblock %}

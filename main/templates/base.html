@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+{% load static %}
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="{% static 'images/coffee-logo.svg' %}" type="image/svg+xml">
+    <title>{% block title %}☕ Trace Coffee Studio{% endblock %}</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <script src="{% static 'js/script.js' %}" defer></script>
+
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <div class="coffee-ambient">
+        <div class="coffee-beans">
+            <span class="coffee-bean bean-1"></span>
+            <span class="coffee-bean bean-2"></span>
+            <span class="coffee-bean bean-3"></span>
+            <span class="coffee-bean bean-4"></span>
+            <span class="coffee-bean bean-5"></span>
+            <span class="coffee-bean bean-6"></span>
+            <span class="coffee-bean bean-7"></span>
+            <span class="coffee-bean bean-8"></span>
+            <span class="coffee-bean bean-9"></span>
+            <span class="coffee-bean bean-10"></span>
+        </div>
+        <div class="coffee-steam"></div>
+    </div>
+    <!-- основной навигационный бар -->
+    <nav class="navbar" id="navbar">
+        <div class="nav-content">
+            <a href="/" class="logo">
+                <img src="{% static 'images/coffee-logo.svg' %}?v=2" alt="Coffee Logo" class="logo-icon">
+                <div class="logo-text">
+                    <span class="logo-main">TRACE</span>
+                    <span class="logo-sub">coffee studio</span>
+                </div>
+            </a>
+            <div id="hamburger" class="hamburger">
+                <div></div>
+                <div></div>
+                <div></div>
+            </div>
+            <div class="nav-links">
+                <a href="/">Главная</a>
+                <a href="{% url 'menu' %}">Меню</a>
+                <a href="{% url 'cart' %}">Корзина</a>
+                <a href="{% url 'user_orders' %}">Заказы</a>
+            </div>
+            <div class="nav-actions">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'profile' %}">Профиль</a>
+                    <a href="{% url 'logout' %}" class="btn-secondary">Выйти</a>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn-secondary">Войти</a>
+                    <a href="{% url 'register' %}" class="btn-secondary">Регистрация</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer style="background: rgba(10, 8, 5, 0.96); color: var(--text-secondary); padding: 3rem 2rem 2rem; margin-top: 4rem; border-top: 1px solid rgba(255,255,255,0.08);">
+        <div style="max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+            <div>
+                <h4 style="color: var(--accent-from); margin-bottom: 1rem;">Trace Coffee</h4>
+                <p>Кофе для тех, кто ценит действительно атмосферные напитки и уютный сервис в Улан-Удэ.</p>
+            </div>
+            <div>
+                <h5 style="margin-bottom: 1rem;">Меню</h5>
+                <ul style="list-style: none; padding: 0;">
+                    <li><a href="{% url 'menu' %}" style="color: var(--text-secondary); text-decoration: none;">Кофе</a></li>
+                    <li><a href="{% url 'menu' %}" style="color: var(--text-secondary); text-decoration: none;">Чай</a></li>
+                    <li><a href="{% url 'menu' %}" style="color: var(--text-secondary); text-decoration: none;">Десерты</a></li>
+                </ul>
+            </div>
+            <div>
+                <h5 style="margin-bottom: 1rem;">Контакты</h5>
+                <p>Улан-Удэ, площадь Советов</p>
+                <p>+7 (3012) 45-67-89</p>
+                <p>info@tracecoffee.ru</p>
+            </div>
+            <div>
+                <h5 style="margin-bottom: 1rem;">Соцсети</h5>
+                <div style="display: flex; gap: 1rem;">
+                    <a href="#" style="color: var(--accent-from);">VK</a>
+                    <a href="#" style="color: var(--accent-from);">Instagram</a>
+                    <a href="#" style="color: var(--accent-from);">Telegram</a>
+                </div>
+            </div>
+        </div>
+        <div style="text-align: center; margin-top: 2rem; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 1rem;">
+            © {% now "Y" %} Trace Coffee Studio. Все права защищены.
+        </div>
+    </footer>
+
+    <script>
+        window.addEventListener('scroll', function() {
+            const navbar = document.getElementById('navbar');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+
+        // hamburger toggle
+        const hamburger = document.getElementById('hamburger');
+        const navLinks = document.querySelector('.nav-links');
+        if (hamburger) {
+            hamburger.addEventListener('click', () => {
+                hamburger.classList.toggle('active');
+                navLinks.classList.toggle('active');
+            });
+        }
+    </script>
+
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

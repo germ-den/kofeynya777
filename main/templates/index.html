@@ -1,0 +1,377 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Trace кофейня{% endblock %}
+
+{% block extra_head %}
+<style>
+/* Главный экран */
+.hero {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 2rem;
+    padding: 8rem 2rem 6rem;
+    position: relative;
+    overflow: hidden;
+    background: radial-gradient(circle at top left, rgba(240, 180, 109, 0.14), transparent 25%),
+                linear-gradient(180deg, #110f0d 0%, #090705 100%);
+}
+.hero::before {
+    content: '';
+    position: absolute;
+    top: -10%;
+    left: 5%;
+    width: 420px;
+    height: 420px;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.08), transparent 55%);
+    border-radius: 50%;
+    z-index: 0;
+}
+.hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(255,255,255,0.02) 1px, transparent 1px);
+    background-size: 35px 35px;
+    opacity: 0.15;
+    z-index: 0;
+}
+
+.hero-left {
+    grid-column: 1 / span 6;
+    position: relative;
+    z-index: 1;
+}
+
+.hero-right {
+    grid-column: 7 / span 6;
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+}
+
+.hero-image {
+    width: 100%;
+    max-width: 560px;
+    border-radius: 36px;
+    overflow: hidden;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: 0 40px 90px rgba(0,0,0,0.35);
+}
+
+.hero-image img {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+}
+
+.hero-splash {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 100px;
+    background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.45));
+}
+
+.eyebrow {
+    display: inline-block;
+    margin-bottom: 1rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--accent-to);
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+@media (max-width: 960px) {
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 6rem 1.5rem 4rem;
+    }
+    .hero-left, .hero-right {
+        grid-column: 1 / -1;
+    }
+    .hero-right {
+        margin-top: 2rem;
+        justify-content: center;
+    }
+}
+
+.hero-title {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.05;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    max-width: 580px;
+}
+
+.hero-description {
+    margin: 1.5rem 0 2rem;
+    max-width: 520px;
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+.hero-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.hero-buttons .btn-primary,
+.hero-buttons .btn-secondary {
+    padding: 1rem 1.8rem;
+    font-size: 1.05rem;
+}
+
+/* Секция путешествия */
+.section {
+    padding: 6rem 2rem;
+}
+
+.section--light {
+    background: var(--bg-secondary);
+}
+
+.section-title {
+    font-size: 2.8rem;
+    font-weight: 900;
+    margin-bottom: 1rem;
+    text-transform: uppercase;
+}
+
+.section-subtitle {
+    margin-bottom: 3rem;
+    max-width: 650px;
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+    line-height: 1.7;
+}
+
+.map-card {
+    position: relative;
+    max-width: 1200px;
+    margin: 0 auto;
+    background: rgba(255,255,255,0.05);
+    border-radius: 30px;
+    box-shadow: 0 30px 60px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    padding: 4rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.map-graphic {
+    position: relative;
+    height: 360px;
+    background: linear-gradient(180deg, rgba(16, 12, 10, 0.96), rgba(22, 18, 14, 1));
+    background-image: url("{% static 'images/world-map.svg' %}"), radial-gradient(circle at 20% 20%, rgba(255, 210, 170, 0.06), transparent 18%), radial-gradient(circle at 80% 15%, rgba(255, 255, 255, 0.04), transparent 16%);
+    background-size: cover;
+    background-position: center;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.08);
+    box-shadow: inset 0 0 80px rgba(0,0,0,0.35);
+}
+
+.map-graphic::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(0deg, rgba(255,255,255,0.05) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+    background-size: 80px 80px;
+    opacity: 0.14;
+    pointer-events: none;
+}
+
+.map-graphic::after {
+    content: '';
+    position: absolute;
+    inset: 8%;
+    border: 1px dashed rgba(255,255,255,0.08);
+    border-radius: 20px;
+    pointer-events: none;
+}
+
+.map-pin {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    background: radial-gradient(circle at 30% 20%, rgba(255, 190, 115, 0.98), rgba(145, 70, 32, 0.95));
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1f1105;
+    font-weight: 900;
+    box-shadow: 0 18px 38px rgba(0, 0, 0, 0.38);
+    cursor: pointer;
+    transition: transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+.map-pin.active {
+    transform: scale(1.1);
+    box-shadow: 0 22px 48px rgba(255, 165, 72, 0.35);
+    background: radial-gradient(circle at 30% 20%, rgba(255, 215, 160, 1), rgba(205, 110, 48, 1));
+}
+
+.map-info {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.map-item {
+    display: none;
+    background: rgba(17, 13, 10, 0.92);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+    padding: 1.8rem;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.22);
+    transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease;
+    cursor: pointer;
+}
+
+.map-item.active {
+    display: block;
+    transform: translateY(0);
+    background: rgba(24, 18, 14, 0.96);
+    border-color: rgba(255,255,255,0.16);
+}
+
+.map-item:hover {
+    transform: translateY(-6px);
+}
+
+.map-item-title {
+    font-weight: 800;
+    color: var(--accent-from);
+    margin-bottom: 0.5rem;
+}
+
+.map-item-sub {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+}
+
+.map-item-txt {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+.map-item-title {
+    font-weight: 800;
+    color: var(--accent-from);
+    margin-bottom: 0.5rem;
+}
+
+.map-item-sub {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+}
+
+.map-item-txt {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+}
+
+@media (max-width: 900px) {
+    .map-card {
+        grid-template-columns: 1fr;
+    }
+    .map-graphic {
+        height: 320px;
+    }
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="hero" id="home">
+    <div class="hero-left">
+        <span class="eyebrow">Trace Coffee Studio</span>
+        <h1 class="hero-title">Тёмный кофе в сердце Улан-Удэ</h1>
+        <p class="hero-description">Погрузитесь в атмосферу идеального кофе: от обжарки зёрен до мягкой пены латте. Наш стиль — тёмный, собранный и роскошный.</p>
+        <div class="hero-buttons">
+            <a href="{% url 'menu' %}" class="btn-primary">Открыть меню</a>
+            <a href="{% url 'cart' %}" class="btn-secondary">Корзина</a>
+        </div>
+    </div>
+    <div class="hero-right">
+        <div class="hero-image">
+            <img src="https://images.unsplash.com/photo-1511920170033-f8396924c348?ixlib=rb-4.0.3&w=900&h=760&fit=crop" alt="Кофе Trace" loading="lazy">
+            <div class="hero-splash"></div>
+        </div>
+    </div>
+</section>
+
+<section class="section" id="about">
+    <div class="section-title">Путешествие в мир кофе</div>
+    <div class="section-subtitle">Кликните на любую страну, чтобы узнать подробнее о сортах кофе, которые мы используем для приготовления напитков.</div>
+    <div class="map-card">
+        <div class="map-graphic">
+            <div class="map-pin" data-target="brazil" title="Every Day — Бразилия" style="top: 30%; left: 35%;">BR</div>
+            <div class="map-pin" data-target="guatemala" title="Decaf — Гватемала" style="top: 55%; left: 65%;">GU</div>
+            <div class="map-pin" data-target="ethiopia" title="Party — Эфиопия" style="top: 70%; left: 45%;">ET</div>
+        </div>
+        <div class="map-info">
+            <div class="map-item" data-source="brazil">
+                <div class="map-item-title">Every Day — Бразилия</div>
+                <div class="map-item-sub">Патросиньо</div>
+                <div class="map-item-txt"><strong>Аромат:</strong> грильяж и тёмный изюм<br><strong>Во вкусе:</strong> ваниль, тёмный шоколад, жареный фундук<br><strong>Кислотность:</strong> низкая</div>
+            </div>
+            <div class="map-item" data-source="ethiopia">
+                <div class="map-item-title">Party — Эфиопия</div>
+                <div class="map-item-sub">Гедебе</div>
+                <div class="map-item-txt"><strong>Аромат:</strong> сладкий, фруктовый<br><strong>Во вкусе:</strong> грецкий орех, тёмный шоколад, грейпфрут<br><strong>Кислотность:</strong> мягкая</div>
+            </div>
+            <div class="map-item" data-source="guatemala">
+                <div class="map-item-title">Decaf — Гватемала</div>
+                <div class="map-item-sub">Уэутенанго</div>
+                <div class="map-item-txt"><strong>Аромат:</strong> выпечка, сливочное масло, ваниль<br><strong>Во вкусе:</strong> молочный шоколад, сдоба<br><strong>Кислотность:</strong> низкая</div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section--light" id="menu">
+    <div class="section-title">Меню напитков</div>
+    <div class="section-subtitle">Для приготовления напитков мы выбираем не только качественное зерно, но и тщательно подбираем натуральные сиропы, посыпки и молоко, чтобы вы ощутили превосходный вкус.</div>
+</section>
+
+<section class="section section--light" id="contacts">
+    <div class="section-title">Контакты</div>
+    <div class="section-subtitle">Посетите нашу кофейню в Улан-Удэ или закажите кофе с собой.</div>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit,minmax(300px,1fr)); gap: 2rem; margin-top: 2rem;">
+        <div style="background: rgba(255,255,255,0.04); border-radius: 24px; padding: 2rem; box-shadow: 0 30px 60px rgba(0,0,0,0.15);">
+            <h3 style="margin-bottom: 0.75rem; color: var(--accent-from);">Адрес</h3>
+            <p style="color: var(--text-secondary);">Улан-Удэ, площадь Советов</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.04); border-radius: 24px; padding: 2rem; box-shadow: 0 30px 60px rgba(0,0,0,0.15);">
+            <h3 style="margin-bottom: 0.75rem; color: var(--accent-from);">Телефон</h3>
+            <p style="color: var(--text-secondary);">+7 (3012) 45-67-89</p>
+        </div>
+        <div style="background: rgba(255,255,255,0.04); border-radius: 24px; padding: 2rem; box-shadow: 0 30px 60px rgba(0,0,0,0.15);">
+            <h3 style="margin-bottom: 0.75rem; color: var(--accent-from);">Email</h3>
+            <p style="color: var(--text-secondary);">info@tracecoffee.ru</p>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+

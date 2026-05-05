@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600" viewBox="0 0 900 600" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8B4513" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="#FF8C42" stop-opacity="0.16"/>
+    </linearGradient>
+    <linearGradient id="cup" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.04"/>
+    </linearGradient>
+    <linearGradient id="tea" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FF8C42" stop-opacity="0.75"/>
+      <stop offset="1" stop-color="#8B4513" stop-opacity="0.85"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="600" rx="40" fill="url(#bg)"/>
+  <g transform="translate(270 70)">
+    <path d="M70 40h220l-28 360c-4 46-42 82-88 82H186c-46 0-84-36-88-82L70 40z" fill="url(#cup)" stroke="rgba(255,255,255,0.14)" stroke-width="2"/>
+    <path d="M98 120h164l-20 252c-3 28-26 50-54 50h-16c-28 0-51-22-54-50L98 120z" fill="url(#tea)"/>
+    <path d="M220 0l-50 140" stroke="rgba(255,255,255,0.55)" stroke-width="14" stroke-linecap="round"/>
+    <circle cx="150" cy="420" r="16" fill="rgba(10,10,15,0.55)"/>
+    <circle cx="200" cy="455" r="14" fill="rgba(10,10,15,0.50)"/>
+    <circle cx="230" cy="415" r="12" fill="rgba(10,10,15,0.45)"/>
+    <circle cx="170" cy="470" r="12" fill="rgba(10,10,15,0.45)"/>
+    <circle cx="130" cy="452" r="13" fill="rgba(10,10,15,0.50)"/>
+  </g>
+  <text x="50%" y="92%" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Arial" font-size="30" fill="rgba(255,255,255,0.72)">
+    Bubble Tea Classic
+  </text>
+</svg>

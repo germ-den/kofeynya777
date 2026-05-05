@@ -1,0 +1,601 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Меню - Trace{% endblock %}
+
+{% block extra_head %}
+<style>
+/* page-specific helpers */
+.menu-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill,minmax(280px,1fr));
+    gap: 2rem;
+    padding: 0 2rem;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.menu-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.menu-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--accent-to);
+    box-shadow: var(--shadow-md);
+}
+
+.menu-image img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+}
+
+.menu-image.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    background: linear-gradient(135deg,var(--accent-from),var(--accent-to));
+    color: white;
+}
+
+.menu-controls {
+    display: flex;
+    justify-content: center;
+    margin: 2rem 0;
+}
+
+.search-container {
+    display: flex;
+    max-width: 500px;
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 25px;
+    overflow: hidden;
+    backdrop-filter: blur(10px);
+}
+
+.search-input {
+    flex: 1;
+    padding: 0.75rem 1rem;
+    background: transparent;
+    border: none;
+    color: var(--text-primary);
+    font-size: 1rem;
+}
+
+.search-input::placeholder {
+    color: var(--text-muted);
+}
+
+.search-input:focus {
+    outline: none;
+}
+
+.search-btn {
+    background: var(--accent-to);
+    border: none;
+    padding: 0.75rem 1rem;
+    color: white;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.search-btn:hover {
+    background: var(--accent-light);
+}
+.menu-header { display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:1rem;}
+.menu-title { font-size:1.25rem;font-weight:600;color:var(--text-primary);} 
+.menu-price { font-size:1.5rem;font-weight:700;color:var(--accent-to);} 
+.menu-description { color:var(--text-secondary);line-height:1.5;margin-bottom:1rem;} 
+.menu-tags { display:flex;gap:0.5rem;flex-wrap:wrap;} 
+.tag { background: rgba(46,193,182,0.12); color: var(--accent-to);padding:0.25rem 0.75rem;border-radius:12px;font-size:0.75rem;font-weight:500;} 
+.popular-tag { background: rgba(255,193,7,0.2); color:#FFD54F;} 
+
+.add-to-cart-btn {
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 1rem;
+}
+
+.add-to-cart-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(46, 193, 182, 0.20);
+}
+
+.menu-rating {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.rating-stars {
+    color: #FFD700;
+}
+
+.rating-count {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+.review-btn {
+    width: 100%;
+    padding: 0.5rem 1rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    border-radius: 8px;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 0.5rem;
+}
+
+.review-btn:hover {
+    background: rgba(255, 255, 255, 0.05);
+    border-color: var(--accent-to);
+    color: var(--accent-to);
+}
+
+.review-modal-content {
+    max-width: 600px;
+    max-height: 80vh;
+    overflow-y: auto;
+}
+
+.review-form, .reviews-list {
+    margin-bottom: 2rem;
+}
+
+.review-form h3, .reviews-list h3 {
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+}
+
+.rating-input {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.rating-input input[type="radio"] {
+    display: none;
+}
+
+.rating-input label {
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #ddd;
+    transition: color 0.3s;
+}
+
+.rating-input input[type="radio"]:checked ~ label,
+.rating-input label:hover,
+.rating-input label:hover ~ label {
+    color: #FFD700;
+}
+
+.review-item {
+    background: var(--surface-strong);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+}
+
+.review-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.review-author {
+    font-weight: 600;
+    color: var(--accent-to);
+}
+
+.review-rating {
+    color: #FFD700;
+}
+
+.review-date {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+}
+
+.no-reviews {
+    text-align: center;
+    color: var(--text-secondary);
+    font-style: italic;
+}
+
+</style>
+{% endblock %}
+
+{% block content %}
+    <header class="page-header">
+        <h1>Наше меню</h1>
+        <p>Идеальный кофе для каждого вкуса</p>
+    </header>
+
+    <div class="menu-controls">
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Поиск по названию или описанию..." class="search-input">
+            <button class="search-btn" onclick="searchMenu()">🔍</button>
+        </div>
+    </div>
+
+    <div class="categories">
+        <button class="category-btn active" data-category="all" onclick="filterMenu('all', this)">Все</button>
+        <button class="category-btn" data-category="coffee" onclick="filterMenu('coffee', this)">Кофе</button>
+        <button class="category-btn" data-category="tea" onclick="filterMenu('tea', this)">Чай</button>
+        <button class="category-btn" data-category="desserts" onclick="filterMenu('desserts', this)">Десерты</button>
+        <button class="category-btn" data-category="drinks" onclick="filterMenu('drinks', this)">Напитки</button>
+    </div>
+
+    <div class="menu-grid" id="menuGrid">
+        {% for category in categories %}
+            {% for item in category.items.all %}
+                <div class="menu-card" data-category="{% with cname=category.name|lower %}{% if 'коф' in cname %}coffee{% elif 'чай' in cname %}tea{% elif 'десерт' in cname %}desserts{% elif 'напит' in cname %}drinks{% else %}other{% endif %}{% endwith %}">
+                    <div class="menu-image">
+                        {% with cname=category.name|lower %}
+                            {% if 'коф' in cname %}
+                                {% static 'images/menu/coffee.svg' as fb %}
+                            {% elif 'чай' in cname %}
+                                {% static 'images/menu/tea.svg' as fb %}
+                            {% elif 'десерт' in cname %}
+                                {% static 'images/menu/dessert.svg' as fb %}
+                            {% elif 'напит' in cname %}
+                                {% static 'images/menu/drink.svg' as fb %}
+                            {% else %}
+                                {% static 'images/menu/default.svg' as fb %}
+                            {% endif %}
+                            <img
+                                src="{{ item.display_image_url }}"
+                                data-fallback="{{ fb }}"
+                                alt="{{ item.name }}"
+                                loading="lazy"
+                                onerror="if(this.dataset && this.dataset.fallback){this.onerror=null; this.src=this.dataset.fallback;}"
+                            >
+                        {% endwith %}
+                    </div>
+
+                    <div class="menu-content">
+                        <div class="menu-header">
+                            <h3 class="menu-title">{{ item.name }}</h3>
+                            <div class="menu-price">{{ item.price }}₽</div>
+                        </div>
+                        <div class="menu-rating" data-item-id="{{ item.id }}">
+                            <div class="rating-stars">Загрузка...</div>
+                            <span class="rating-count"></span>
+                        </div>
+                        <p class="menu-description">{{ item.description }}</p>
+                        {% if item.is_popular %}
+                        <div class="menu-tags">
+                            <span class="tag popular-tag">популярное</span>
+                        </div>
+                        {% endif %}
+                        <button type="button" class="add-to-cart-btn" data-action="cart-add" data-item-id="{{ item.id }}" data-item-name="{{ item.name|escapejs }}">
+                            Добавить в корзину
+                        </button>
+                        <button type="button" class="review-btn" data-action="review-show" data-item-id="{{ item.id }}" data-item-name="{{ item.name|escapejs }}">💬 Отзывы</button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endfor %}
+    </div>
+
+    <!-- Модальное окно для товаров -->
+    <div id="productModal" class="modal">
+        <div class="modal-content" style="position: relative;">
+            <button class="modal-close" onclick="closeModal()">✕</button>
+            <img id="modalImage" src="" alt="" class="modal-image">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalTitle"></h2>
+                <div class="modal-price" id="modalPrice"></div>
+            </div>
+            <p class="modal-description" id="modalDescription"></p>
+            <div class="modal-footer">
+                <button class="btn-primary" onclick="addToCart()">🛒 Добавить в корзину</button>
+                <button class="btn-secondary" onclick="closeModal()">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для отзывов -->
+    <div id="reviewModal" class="modal">
+        <div class="modal-content review-modal-content">
+            <button class="modal-close" onclick="closeReviewModal()">✕</button>
+            <h2 id="reviewModalTitle">Отзывы</h2>
+            
+            <div class="review-form">
+                <h3>Оставить отзыв</h3>
+                <form id="reviewForm">
+                    <div class="form-group">
+                        <input type="text" id="reviewName" placeholder="Ваше имя" required>
+                    </div>
+                    <div class="form-group">
+                        <input type="email" id="reviewEmail" placeholder="Email" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Рейтинг:</label>
+                        <div class="rating-input">
+                            <input type="radio" name="rating" value="5" id="star5" checked>
+                            <label for="star5">⭐</label>
+                            <input type="radio" name="rating" value="4" id="star4">
+                            <label for="star4">⭐</label>
+                            <input type="radio" name="rating" value="3" id="star3">
+                            <label for="star3">⭐</label>
+                            <input type="radio" name="rating" value="2" id="star2">
+                            <label for="star2">⭐</label>
+                            <input type="radio" name="rating" value="1" id="star1">
+                            <label for="star1">⭐</label>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <textarea id="reviewComment" placeholder="Ваш отзыв..." rows="4" required></textarea>
+                    </div>
+                    <button type="submit" class="btn-primary">Отправить отзыв</button>
+                </form>
+            </div>
+            
+            <div class="reviews-list">
+                <h3>Отзывы клиентов</h3>
+                <div id="reviewsContainer">
+                    <p class="no-reviews">Загрузка отзывов...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function filterMenu(category, btnEl) {
+    document.querySelectorAll('.category-btn').forEach(btn => btn.classList.remove('active'));
+    if (btnEl) btnEl.classList.add('active');
+
+    const cards = document.querySelectorAll('.menu-card');
+    cards.forEach(card => {
+        const c = card.getAttribute('data-category') || 'other';
+        card.style.display = (category === 'all' || c === category) ? 'block' : 'none';
+    });
+}
+
+// Ensure "Все" is applied on load
+document.addEventListener('DOMContentLoaded', function() {
+    const active = document.querySelector('.category-btn.active') || document.querySelector('.category-btn[data-category="all"]');
+    if (active) filterMenu(active.dataset.category || 'all', active);
+});
+
+// Add to cart function
+function addToCart(itemId, itemName) {
+    const button = document.querySelector(`[data-item-id="${itemId}"]`);
+    const originalText = button.textContent;
+    
+    button.textContent = 'Добавлено!';
+    button.disabled = true;
+    
+    fetch('/api/cart/add/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+            item_id: itemId,
+            quantity: 1
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            updateCartCounter(data.cart_count);
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.disabled = false;
+            }, 2000);
+        } else {
+            alert(data.message);
+            button.textContent = originalText;
+            button.disabled = false;
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Произошла ошибка при добавлении в корзину');
+        button.textContent = originalText;
+        button.disabled = false;
+    });
+}
+
+// Search function
+function searchMenu() {
+    const query = document.getElementById('searchInput').value.toLowerCase();
+    const cards = document.querySelectorAll('.menu-card');
+    
+    cards.forEach(card => {
+        const title = card.querySelector('.menu-title').textContent.toLowerCase();
+        const description = card.querySelector('.menu-description').textContent.toLowerCase();
+        
+        if (title.includes(query) || description.includes(query)) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+
+// Real-time search
+document.getElementById('searchInput').addEventListener('input', function() {
+    searchMenu();
+});
+
+// Update cart counter
+function updateCartCounter(count) {
+    let counter = document.getElementById('cart-counter');
+    if (!counter) {
+        // Create counter if it doesn't exist
+        const navActions = document.querySelector('.nav-actions');
+        if (navActions) {
+            const cartLink = document.createElement('a');
+            cartLink.href = '/cart/';
+            cartLink.innerHTML = 'Корзина <span id="cart-counter" class="cart-counter">0</span>';
+            cartLink.style.color = 'var(--text-primary)';
+            cartLink.style.textDecoration = 'none';
+            cartLink.style.marginRight = '1rem';
+            navActions.insertBefore(cartLink, navActions.lastElementChild);
+            counter = document.getElementById('cart-counter');
+        }
+    }
+    if (counter) {
+        counter.textContent = count;
+        counter.style.display = count > 0 ? 'inline' : 'none';
+    }
+}
+
+// Load ratings for all menu items
+function loadRatings() {
+    const ratingElements = document.querySelectorAll('.menu-rating');
+    ratingElements.forEach(element => {
+        const itemId = element.dataset.itemId;
+        fetch(`/api/reviews/${itemId}/`)
+            .then(response => response.json())
+            .then(data => {
+                const stars = '⭐'.repeat(Math.round(data.average_rating || 0));
+                element.querySelector('.rating-stars').textContent = stars;
+                element.querySelector('.rating-count').textContent = `(${data.total_reviews})`;
+            })
+            .catch(error => {
+                console.error('Error loading rating:', error);
+                element.querySelector('.rating-stars').textContent = '⭐⭐⭐⭐⭐';
+                element.querySelector('.rating-count').textContent = '(0)';
+            });
+    });
+}
+
+// Show review modal
+function showReviewForm(itemId, itemName) {
+    document.getElementById('reviewModalTitle').textContent = `Отзывы: ${itemName}`;
+    document.getElementById('reviewModal').style.display = 'flex';
+    
+    // Load existing reviews
+    loadReviews(itemId);
+    
+    // Set up form submission
+    const form = document.getElementById('reviewForm');
+    form.onsubmit = function(e) {
+        e.preventDefault();
+        submitReview(itemId);
+    };
+}
+
+// Close review modal
+function closeReviewModal() {
+    document.getElementById('reviewModal').style.display = 'none';
+}
+
+// Load reviews for item
+function loadReviews(itemId) {
+    const container = document.getElementById('reviewsContainer');
+    container.innerHTML = '<p class="no-reviews">Загрузка отзывов...</p>';
+    
+    fetch(`/api/reviews/${itemId}/`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.reviews.length === 0) {
+                container.innerHTML = '<p class="no-reviews">Отзывов пока нет. Будьте первым!</p>';
+                return;
+            }
+            
+            container.innerHTML = data.reviews.map(review => `
+                <div class="review-item">
+                    <div class="review-header">
+                        <span class="review-author">${review.author_name}</span>
+                        <span class="review-rating">${'⭐'.repeat(review.rating)}</span>
+                    </div>
+                    <p>${review.comment}</p>
+                    <div class="review-date">${review.created_at}</div>
+                </div>
+            `).join('');
+        })
+        .catch(error => {
+            console.error('Error loading reviews:', error);
+            container.innerHTML = '<p class="no-reviews">Ошибка загрузки отзывов</p>';
+        });
+}
+
+// Submit review
+function submitReview(itemId) {
+    const name = document.getElementById('reviewName').value;
+    const email = document.getElementById('reviewEmail').value;
+    const rating = document.querySelector('input[name="rating"]:checked').value;
+    const comment = document.getElementById('reviewComment').value;
+    
+    fetch('/api/reviews/add/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': '{{ csrf_token }}'
+        },
+        body: JSON.stringify({
+            item_id: itemId,
+            author_name: name,
+            author_email: email,
+            rating: parseInt(rating),
+            comment: comment
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            alert(data.message);
+            document.getElementById('reviewForm').reset();
+            loadReviews(itemId);
+            loadRatings(); // Update ratings display
+        } else {
+            alert(data.message);
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Произошла ошибка при отправке отзыва');
+    });
+}
+
+// Initialize ratings on page load
+function bindMenuActionButtons() {
+    document.querySelectorAll('[data-action="cart-add"]').forEach(function(button) {
+        button.addEventListener('click', function() {
+            addToCart(this.dataset.itemId, this.dataset.itemName);
+        });
+    });
+
+    document.querySelectorAll('[data-action="review-show"]').forEach(function(button) {
+        button.addEventListener('click', function() {
+            showReviewForm(this.dataset.itemId, this.dataset.itemName);
+        });
+    });
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    loadRatings();
+    bindMenuActionButtons();
+});
+</script>
+{% endblock %}

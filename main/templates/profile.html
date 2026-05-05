@@ -1,0 +1,437 @@
+{% extends "base.html" %}
+{% block title %}Личный кабинет – Кофейня{% endblock %}
+    {% block extra_head %}
+<style>
+        .header-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent-to);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-bottom: 2rem;
+        }
+
+        .header-link:hover {
+            opacity: 0.9;
+            transform: translateX(-4px);
+        }
+
+        .page-header {
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-to), var(--accent-from));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .page-header p {
+            color: var(--text-secondary);
+            font-size: 1rem;
+        }
+
+        .messages {
+            margin-bottom: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .message {
+            background: rgba(76, 175, 80, 0.15);
+            border: 1px solid rgba(76, 175, 80, 0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            color: #90EE90;
+           font-size: 0.95rem;
+        }
+
+        .message.error {
+            background: rgba(255, 107, 107, 0.15);
+            border-color: rgba(255, 107, 107, 0.3);
+            color: #FF9999;
+        }
+
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        @media (max-width: 768px) {
+            .grid-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card h3,
+        .card h2 {
+            color: var(--text-primary);
+            margin-bottom: 1.5rem;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .card h2 {
+            font-size: 1.75rem;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .avatar {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .user-details p {
+            margin-bottom: 0.3rem;
+        }
+
+        .user-details p:first-child {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .user-details p:last-child {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem;
+            background: rgba(46, 193, 182, 0.10);
+            border: 1px solid rgba(46, 193, 182, 0.20);
+            border-radius: 8px;
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: rgba(46, 193, 182, 0.16);
+            border-color: rgba(46, 193, 182, 0.35);
+            transform: translateX(4px);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .info-item {
+            padding: 1rem;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .info-item label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            display: block;
+            margin-bottom: 0.3rem;
+        }
+
+        .info-item p {
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border), transparent);
+            margin: 1.5rem 0;
+        }
+
+        .logout-btn {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #FF4444, #CC0000);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: block;
+            text-align: center;
+        }
+
+        .logout-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(255, 68, 68, 0.3);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"] {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            background: var(--surface-strong);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            background: var(--surface-strong);
+            border-color: rgba(46, 193, 182, 0.55);
+            box-shadow: 0 0 0 4px rgba(46, 193, 182, 0.14);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+            color: white;
+            flex: 1;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 26px rgba(46, 193, 182, 0.22);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            flex: 1;
+        }
+
+        .btn-secondary:hover {
+            border-color: rgba(46, 193, 182, 0.55);
+            background: rgba(46, 193, 182, 0.08);
+        }
+
+        .error-text {
+            color: #FF6B6B;
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+        }
+
+        .subscription-badge {
+            display: inline-block;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .subscription-badge.active {
+            background: rgba(76, 175, 80, 0.2);
+            color: #90EE90;
+            border: 1px solid rgba(76, 175, 80, 0.3);
+        }
+
+        .subscription-badge.inactive {
+            background: rgba(153, 153, 153, 0.2);
+            color: #aaa;
+            border: 1px solid rgba(153, 153, 153, 0.3);
+        }
+    </style>
+{% endblock %}
+{% block content %}
+    <div class="max-w-7xl mx-auto px-4">
+        <!-- Header -->
+        <a href="/" class="header-link">← На главную</a>
+
+        <div class="page-header">
+            <h1>Личный кабинет ☕</h1>
+            <p>Добро пожаловать, <strong>{{ user.get_full_name|default:user.username }}</strong></p>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            <div class="messages">
+            {% for message in messages %}
+                <div class="message {% if message.tags %}{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="grid-layout">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <!-- User Card -->
+                <div class="card">
+                    <div class="user-info">
+                        <div class="avatar">{{ user.username|slice:":1"|upper }}</div>
+                        <div class="user-details">
+                            <p>{{ user.get_full_name|default:user.username }}</p>
+                            <p>@{{ user.username }}</p>
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+                    <nav style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        <a href="{% url 'profile' %}" class="nav-link">📝 Редактировать профиль</a>
+                        <a href="{% url 'user_orders' %}" class="nav-link">📦 Мои заказы</a>
+                        <a href="{% url 'change_password' %}" class="nav-link">🔒 Изменить пароль</a>
+                    </nav>
+                    <button class="logout-btn" onclick="document.getElementById('logout-form').submit();">🚪 Выход</button>
+                </div>
+
+                <!-- User Info Card -->
+                <div class="card">
+                    <h3>📊 Информация</h3>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <label>ID</label>
+                            <p style="font-family: 'Courier New', monospace; font-size: 0.9rem;">{{ user.id }}</p>
+                        </div>
+                        <div class="info-item">
+                            <label>Регистрация</label>
+                            <p>{{ user.date_joined|date:"d.m.Y" }}</p>
+                        </div>
+                        <div class="info-item">
+                            <label>Последний вход</label>
+                            <p>{{ user.last_login|date:"d.m.Y H:i" }}</p>
+                        </div>
+                        <div class="info-item">
+                            <label>Подписка</label>
+                            <p>
+                                {% if is_subscribed %}
+                                    <span class="subscription-badge active">✓ Активна</span>
+                                {% else %}
+                                    <span class="subscription-badge inactive">✗ Не активна</span>
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div>
+                <!-- Edit Profile -->
+                <div class="card">
+                    <h2>📝 Редактировать профиль</h2>
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                            <div class="form-group">
+                                <label for="id_first_name">Имя</label>
+                                {{ form.first_name }}
+                                {% if form.first_name.errors %}
+                                    {% for error in form.first_name.errors %}
+                                        <div class="error-text">⚠️ {{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+
+                            <div class="form-group">
+                                <label for="id_last_name">Фамилия</label>
+                                {{ form.last_name }}
+                                {% if form.last_name.errors %}
+                                    {% for error in form.last_name.errors %}
+                                        <div class="error-text">⚠️ {{ error }}</div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="id_email">Email</label>
+                            {{ form.email }}
+                            {% if form.email.errors %}
+                                {% for error in form.email.errors %}
+                                    <div class="error-text">⚠️ {{ error }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        </div>
+
+                        <div class="button-group">
+                            <button type="submit" class="btn btn-primary">Сохранить изменения</button>
+                            <a href="/" class="btn btn-secondary">Отмена</a>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Additional Info -->
+                <div class="card" style="margin-top: 2rem;">
+                    <h2>⚙️ Настройки безопасности</h2>
+                    <p style="color: #aaa; margin-bottom: 1.5rem;">Защитите вашу учетную запись, используя надежный пароль.</p>
+                    <a href="{% url 'change_password' %}" class="btn btn-primary" style="display: block; text-align: center;">Изменить пароль</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hidden logout form -->
+    <form id="logout-form" method="post" action="{% url 'logout' %}" style="display: none;">
+        {% csrf_token %}
+    </form>
+{% endblock %}
